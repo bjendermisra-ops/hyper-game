@@ -1,0 +1,6 @@
+{
+  "name": "REAL BIKE SIMULATOR",
+  "description": "A realistic 3D sports motorcycle simulator in HTML5, CSS3, vanilla JavaScript, and Three.js with a procedural sports bike, articulated rider, scenic highway, city skyline, trees, street lights, mountains, garage customization, and real-time riding physics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
