@@ -1,0 +1,43 @@
+name: Import original game ZIP
+on:
+  push:
+    branches: [main]
+    paths:
+      - '3D Bike or Car Simulator Game.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: original-game-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and extract the original archive
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, zipfile
+          p = pathlib.Path("3D Bike or Car Simulator Game.zip")
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == "229e6211d18548793346e41da77fbd59f65780fd8ff8ab54d42b9fd5cbfc7460", "Original ZIP checksum mismatch"
+          root = pathlib.Path.cwd().resolve()
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              for i in z.infolist():
+                  dest = (root / i.filename).resolve()
+                  assert dest.is_relative_to(root) and not i.filename.startswith((".github/", ".git/"))
+              z.extractall(root)
+              for i in z.infolist():
+                  if not i.is_dir():
+                      assert (root / i.filename).read_bytes() == z.read(i)
+          PY
+      - name: Commit exact source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- metadata.json index.html tsconfig.json .env.example src .gitignore package.json bun.lock public vite.config.ts README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Import original game source without modifications"
+            git push origin HEAD:main
+          fi
